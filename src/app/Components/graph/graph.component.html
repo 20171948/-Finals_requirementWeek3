@@ -1,0 +1,140 @@
+<div class="container mt-4">
+  <div class="row mb-4">
+    <div class="col text-center">
+      <h2 class="text-primary fw-bold">SDG 6: Global Water Quality Monitoring</h2>
+      <p class="text-muted">City-level insights powered by Meersens API</p>
+    </div>
+  </div>
+
+  @if (waterReports$ | async; as reports) {
+    <div class="row">
+      @for (report of reports; track report.city) {
+        <div class="col-md-4 mb-4">
+          <div class="card h-100 shadow-sm border-primary">
+            <div class="card-header bg-primary text-white">
+              <h5 class="mb-0">{{ report.city }}</h5>
+            </div>
+            <div class="card-body d-flex flex-column"> <p class="fw-bold mb-1">WQI: {{ report.wqi }}</p>
+              <ul class="list-unstyled mb-3">
+                @for (p of report.pollutants; track p.name) {
+                  <li class="small border-bottom py-1">{{ p.name }}: <strong>{{ p.value }} {{ p.unit }}</strong></li>
+                }
+              </ul>
+              
+              <button class="btn btn-primary btn-sm w-100 mt-auto" (click)="viewDetails(report)">
+                View Full Analysis
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="card border-dark shadow">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Satellite & Sensor Details</h5>
+          <span class="badge bg-success">LIVE: USGS / EEA FEED</span>
+        </div>
+        <div class="card-body bg-white text-dark text-center">
+          @if (liveDetails$ | async; as details) {
+            <table class="table table-hover mt-2">
+              <thead class="table-light">
+                <tr>
+                  <th>Parameter</th>
+                  <th>Value</th>
+                  <th>Condition</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (detail of details; track detail.parameter) {
+                  <tr>
+                    <td class="fw-bold text-primary text-start">{{ detail.parameter }}</td>
+                    <td>{{ detail.value }}</td>
+                    <td><span class="badge bg-info">{{ detail.status }}</span></td>
+                    <td class="text-muted small">{{ detail.source }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <div class="p-5">
+              <div class="spinner-border text-primary"></div>
+              <p class="mt-2 text-muted">Connecting to environmental data hubs...</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (selectedReport) {
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal d-block" tabindex="-1">
+      <div class="modal-dialog modal-fullscreen p-0">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white shadow-sm">
+            <h5 class="modal-title fw-bold">
+              <i class="bi bi-geo-alt-fill me-2"></i>Analysis: {{ selectedReport.city }}, {{ selectedReport.country }}
+            </h5>
+            <button type="button" class="btn-close btn-close-white" (click)="closeDetails()"></button>
+          </div>
+          
+          <div class="modal-body bg-light">
+            <div class="row h-100">
+              <div class="col-lg-4 d-flex flex-column">
+                <div class="card shadow-sm border-0 mb-3">
+                  <div class="card-body">
+                    <h3 class="text-primary fw-bold mb-0">WQI Score: {{ selectedReport.wqi }}</h3>
+                    <p class="text-muted small">Water Quality Index based on latest samples</p>
+                    <div class="alert alert-info py-2 small mb-0">
+                      <strong>Recommendation:</strong><br>
+                      {{ getHealthRec(selectedReport.wqi) }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card shadow-sm border-0 flex-grow-1">
+                  <div class="card-header bg-white fw-bold">Pollutant Breakdown</div>
+                  <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                      @for (p of selectedReport.pollutants; track p.name) {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                          {{ p.name }}
+                          <span class="badge bg-primary rounded-pill">{{ p.value }} {{ p.unit }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-8">
+                <div class="card shadow-sm border-0 h-100 overflow-hidden">
+                  <div class="card-header bg-white fw-bold">Satellite Location Tracking</div>
+                  <div class="card-body p-0" style="min-height: 500px;">
+                    <iframe 
+                      width="100%" 
+                      height="100%" 
+                      style="border:0;" 
+                      allowfullscreen="" 
+                      loading="lazy" 
+                      [src]="getMapUrl(selectedReport.city) | safeUrl">
+                    </iframe>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer bg-white border-top">
+            <button type="button" class="btn btn-secondary px-4" (click)="closeDetails()">Close Analysis</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

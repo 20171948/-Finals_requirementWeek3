@@ -1,0 +1,69 @@
+<div class="container mt-5">
+  <div class="row mb-4">
+    <div class="col text-center">
+      <h2 class="text-primary fw-bold">Project Credits & Community Reporting</h2>
+      <p class="text-muted">Documentation of data sources and community-driven environmental monitoring.</p>
+      <hr class="border-primary w-25 mx-auto">
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-7">
+      <div class="card h-100 shadow-sm border-primary">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Technical Documentation</h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <strong>OpenAQ API:</strong> Global sensor data for real-time monitoring.
+            </li>
+            <li class="list-group-item">
+              <strong>Google Maps:</strong> Interactive spatial visualization.
+            </li>
+            <li class="list-group-item">
+              <strong>Merseens Water Quality API:</strong> Based on realtime reports.
+            </li>
+          </ul>
+          <div class="alert alert-light border mt-3">
+            <small><strong>Development Team:</strong> Jordan Salvatin, Jenssel Piluden, Jonald Alea • APPDEV1</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card h-100 shadow-sm border-dark">
+        <div class="card-header bg-dark text-white">
+          <h5 class="mb-0">Report Water Quality Issue</h5>
+        </div>
+        <div class="card-body">
+          <p class="small text-muted mb-3">Found an issue? Submit a report (POST) to our global database.</p>
+          
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Location</label>
+            <input type="text" class="form-control" #locInput placeholder="e.g. Lower Mabini, Baguio">
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Description</label>
+            <textarea class="form-control" #descInput rows="2" placeholder="Describe the water issue..."></textarea>
+          </div>
+
+          <button class="btn btn-primary w-100 fw-bold" 
+                  [disabled]="isSending"
+                  (click)="sendReport(locInput.value, descInput.value)">
+            {{ isSending ? 'Sending...' : 'Submit Global Report' }}
+          </button>
+
+          @if (isSending) {
+            <div class="text-center mt-3">
+              <div class="spinner-border spinner-border-sm text-primary"></div>
+              <span class="ms-2 small">Processing HTTP POST...</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

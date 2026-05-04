@@ -1,0 +1,1 @@
+Here we started our projet and we chose  SDG 6/Water Quality Monitoring as our finals project as it is a common problem and it would benefit alot of people.

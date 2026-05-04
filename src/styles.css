@@ -1,0 +1,8 @@
+
+@import "bootswatch/dist/yeti/bootstrap.min.css";
+
+
+body {
+    background-color: #ffffff;
+    font-family: 'Open Sans', sans-serif;
+}
